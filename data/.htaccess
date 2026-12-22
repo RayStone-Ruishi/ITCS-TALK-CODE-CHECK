@@ -1,0 +1,4 @@
+Options -Indexes
+<FilesMatch "\.(sqlite|sqlite3|db)$">
+  Deny from all
+</FilesMatch>

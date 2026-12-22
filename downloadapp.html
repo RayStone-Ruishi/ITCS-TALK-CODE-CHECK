@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a1f27">
+<title>应用下载 · ITCS</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{--bg:#081b22;--bg2:#0d2b35;--card:#123540;--line:rgba(95,208,224,.16);
+        --txt:#e8f6f8;--sub:#7fa9b4;--acc:#18a0b8;--acc2:#5fd0e0}
+  html,body{height:100%}
+  body{margin:0;background:linear-gradient(165deg,#071820,#0c2a34 55%,#103a47);color:var(--txt);
+       font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+  .app{display:flex;height:100vh;max-width:1080px;margin:0 auto}
+
+  /* 左：应用列表 */
+  .side{width:230px;flex:none;border-right:1px solid var(--line);
+        padding:calc(18px + env(safe-area-inset-top)) 12px 18px;display:flex;flex-direction:column;gap:8px}
+  .side h1{font-size:14px;margin:0 0 8px 6px;color:var(--sub);font-weight:600;letter-spacing:1px}
+  .appitem{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:14px;cursor:pointer;
+           border:1px solid transparent;transition:.15s}
+  .appitem:hover{background:rgba(255,255,255,.05)}
+  .appitem.on{background:rgba(95,208,224,.12);border-color:rgba(95,208,224,.35)}
+  .appitem img{width:42px;height:42px;border-radius:11px;flex:none;object-fit:cover}
+  .appitem .t{min-width:0}
+  .appitem .t b{display:block;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .appitem .t span{font-size:11px;color:var(--sub)}
+
+  /* 右：详情 */
+  .main{flex:1;overflow-y:auto;padding:calc(26px + env(safe-area-inset-top)) 26px 40px}
+  .hero{display:flex;gap:18px;align-items:flex-start;margin-bottom:22px}
+  .hero img{width:88px;height:88px;border-radius:22px;flex:none;box-shadow:0 10px 28px rgba(10,120,140,.35)}
+  .hero .h{flex:1;min-width:0}
+  .hero h2{margin:0 0 6px;font-size:22px}
+  .hero .sub{font-size:13px;color:var(--sub);margin-bottom:10px}
+  .tagrow{display:flex;gap:8px;flex-wrap:wrap}
+  .tag{padding:3px 10px;border-radius:20px;background:rgba(95,208,224,.14);color:var(--acc2);font-size:11.5px}
+  .desc{font-size:13.5px;line-height:1.95;color:#c6e3ea;margin:0 0 20px}
+  .feat{list-style:none;padding:0;margin:0 0 24px}
+  .feat li{font-size:13px;line-height:2.1;color:#b6d7de;padding-left:20px;position:relative}
+  .feat li:before{content:'·';position:absolute;left:6px;color:var(--acc2);font-size:18px;top:-2px}
+
+  .dlbox{background:rgba(255,255,255,.045);border:1px solid var(--line);border-radius:16px;padding:18px}
+  .dlbox h3{margin:0 0 14px;font-size:13.5px;color:var(--acc2);font-weight:600}
+  .dlrow{display:flex;gap:10px;flex-wrap:wrap}
+  .dl{flex:1;min-width:130px;padding:15px 14px;border-radius:13px;text-decoration:none;text-align:center;
+      background:linear-gradient(135deg,#18a0b8,#0e7c8c);color:#fff;font-size:14px;font-weight:700;
+      box-shadow:0 8px 20px rgba(18,150,175,.28)}
+  .dl.alt{background:linear-gradient(135deg,#2a4c58,#1d3a44);border:1px solid rgba(95,208,224,.3);
+          box-shadow:none;color:#cfeef5}
+  .dl small{display:block;font-weight:400;font-size:11px;opacity:.75;margin-top:4px}
+  .note{font-size:11.5px;color:#6d949d;line-height:1.9;margin-top:14px}
+
+  @media (max-width:760px){
+    .app{flex-direction:column;height:auto;min-height:100vh}
+    .side{width:100%;border-right:0;border-bottom:1px solid var(--line);
+          flex-direction:row;overflow-x:auto;padding:calc(10px + env(safe-area-inset-top)) 10px 10px;gap:6px}
+    .side h1{display:none}
+    .appitem{flex:none;padding:8px 10px}
+    .appitem img{width:32px;height:32px;border-radius:9px}
+    .appitem .t span{display:none}
+    .main{padding:18px 16px 32px;overflow:visible}
+    .hero img{width:66px;height:66px;border-radius:17px}
+    .hero h2{font-size:18px}
+    .dl{min-width:0}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <h1>应用</h1>
+    <div class="appitem on" data-app="talk">
+      <img src="/appicon.png" alt="">
+      <div class="t"><b>ITCSTalk</b><span>聊天 · 影视 · 音乐</span></div>
+    </div>
+    <div class="appitem" data-app="music">
+      <img src="/music-icon.png" alt="">
+      <div class="t"><b>ITCS 音乐</b><span>纯听歌</span></div>
+    </div>
+    <div class="appitem" data-app="syng">
+      <img src="/sheep-icon.png" alt="">
+      <div class="t"><b>羊羊听歌</b><span>酷我音源 · 后台播放</span></div>
+    </div>
+    <div class="appitem" data-app="syp">
+      <img src="/sheep-video-icon.png" alt="">
+      <div class="t"><b>羊羊搜片</b><span>手机本地代理 · 不用服务器</span></div>
+    </div>
+  </aside>
+
+  <main class="main" id="main"></main>
+</div>
+
+<script>
+(function(){
+  var APPS = {
+    talk: {
+      icon: '/appicon.png',
+      name: 'ITCSTalk',
+      sub: '聊天 · 影视 · 音乐，一个就够',
+      tags: ['即时聊天', '影视检索', '音乐收听', '消息通知'],
+      desc: '自己搭的聊天站客户端。群聊私聊、发图发文件、影视检索和播放、音乐收听全在一个应用里，账号跟网页端通用，换设备登录记录自动同步。',
+      feat: ['打开就是聊天列表，点会话直接进，左上角退回',
+             '新消息提醒，页面开着时基本即时',
+             '影视支持续播，看到第几集自动记住',
+             '每个版本都走自己的签名，升级直接覆盖'],
+      dl: [
+        { label: '手机版', small: 'Android 5.0+ · 122 KB', href: '/ITCSTalk.apk', cls: '' },
+        { label: '电脑版', small: '直接用浏览器打开', href: '/index.php', cls: 'alt' },
+        { label: '电视版', small: '同一个安装包 · 遥控器可用', href: '/ITCSTalk.apk', cls: 'alt' }
+      ],
+      note: '电脑版就是网页端，不用装东西；电视版和手机版是同一个安装包，装好后用遥控器方向键加确认操作。'
+    },
+    music: {
+      icon: '/music-icon.png',
+      name: 'ITCS 音乐',
+      sub: '只做一件事：听歌',
+      tags: ['纯听歌', '不用登录', '不吃服务器', '打开即用'],
+      desc: '一个只有听歌的页面。搜歌名或歌手，点一下就能放，没有聊天、没有推荐、没有广告。歌曲直接来自公共音乐接口，不经过本站服务器，所以你听多久都不会占用站点额度。',
+      feat: ['搜索即播，一首接一首',
+             '封面、歌名、歌手、进度一目了然',
+             '请求直连音乐接口，不消耗本站流量',
+             '手机、电脑、电视打开都能用'],
+      dl: [
+        { label: '手机版 APK', small: 'Android 5.0+ · 97 KB', href: '/ITCSMusic.apk', cls: '' },
+        { label: '电视版 APK', small: '遥控器操作 · 横屏全屏', href: '/ITCSMusicTV.apk', cls: 'alt' },
+        { label: '电脑版', small: 'Windows 安装包暂未提供', href: '/music-pc.html', cls: 'alt' }
+      ],
+      note: '手机版和电视版是安装包，装上就能用，界面已内置不依赖网络。电脑版目前是网页形式，点开会直接在浏览器里打开。'
+    },
+    syng: {
+      icon: '/sheep-icon.png',
+      name: '羊羊听歌',
+      sub: '原来那个页面，做成了 App',
+      tags: ['不用登录', '酷我音源', '后台播放', '歌词同步'],
+      desc: '把站里那个「羊羊听歌」原样搬进了安装包：一样的紫色渐变、一样的搜索列表、一样的歌词页。不用登录、不经过本站服务器，搜歌和取流全部直连酷我，退出应用歌还接着放。',
+      feat: ['搜索直连酷我，不用登录也不用等服务器',
+             '歌词自动滚动，拖动歌词能直接跳进度',
+             '切到后台或锁屏都不中断，通知栏能看到在放什么',
+             '深色浅色两套主题，封面歌名歌手都齐'],
+      dl: [
+        { label: '手机版 APK', small: 'Android 5.0+ · 41 KB', href: '/SheepMusic.apk', cls: '' }
+      ],
+      note: '装上就能用，不需要账号。搜索和播放走酷我公共接口，跟本站服务器无关，听多久都不占站点额度。'
+    },
+    syp: {
+      icon: '/sheep-video-icon.png',
+      name: '羊羊搜片',
+      sub: '代理装在手机里，片源自己抓',
+      tags: ['不用服务器', '手机本地代理', '搜片即看', '选集播放'],
+      desc: '把原来网站后台那套搜片取流的活，整个搬进了手机里。应用启动时在本机 127.0.0.1 起一个代理，抓页面、解播放地址、转发视频流全部自己干，跟你站点的服务器一点关系都没有。',
+      feat: ['搜片名出海报墙，点开就是选集',
+             '取流走本机代理，不受站点额度和跨域限制',
+             '视频流自动改写走本地，防盗链也绕得过',
+             '目标站偶发 502 时自动重试三次'],
+      dl: [
+        { label: '手机版 APK', small: 'Android 5.0+ · 161 KB', href: '/SheepVideo.apk', cls: '' }
+      ],
+      note: '完全离线部署思路：装到手机上就能搜能看，不依赖本站服务器，站点停了你这边照常用。'
+    }
+  };
+
+  var main = document.getElementById('main');
+  var cur = 'talk';
+
+  function render(key){
+    var a = APPS[key];
+    if (!a) return;
+    main.innerHTML =
+      '<div class="hero">' +
+        '<img src="' + a.icon + '" alt="">' +
+        '<div class="h"><h2>' + a.name + '</h2>' +
+          '<div class="sub">' + a.sub + '</div>' +
+          '<div class="tagrow">' + a.tags.map(function(t){ return '<span class="tag">'+t+'</span>'; }).join('') + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<p class="desc">' + a.desc + '</p>' +
+      '<ul class="feat">' + a.feat.map(function(f){ return '<li>'+f+'</li>'; }).join('') + '</ul>' +
+      '<div class="dlbox"><h3>选择版本下载</h3><div class="dlrow">' +
+        a.dl.map(function(d){
+          return '<a class="dl ' + d.cls + '" href="' + d.href + '">' + d.label +
+                 '<small>' + d.small + '</small></a>';
+        }).join('') +
+      '</div><div class="note">' + a.note + '</div></div>';
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.appitem'), function(el){
+    el.addEventListener('click', function(){
+      Array.prototype.forEach.call(document.querySelectorAll('.appitem'), function(x){ x.classList.remove('on'); });
+      el.classList.add('on');
+      cur = el.getAttribute('data-app');
+      render(cur);
+    });
+  });
+
+  render(cur);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+# 页面与版本清单不做长缓存：改完立刻生效，避免用户看到旧页面
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|htm|json|php)$">
+    Header set Cache-Control "no-cache, max-age=0, must-revalidate"
+    Header unset ETag
+  </FilesMatch>
+</IfModule>
+
+# 证书文件类型：让安卓能直接识别成证书并弹出安装界面
+AddType application/x-x509-ca-cert .crt .cer .der
+AddType application/x-pkcs12 .p12

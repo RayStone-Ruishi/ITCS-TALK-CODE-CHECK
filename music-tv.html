@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ITCS 音乐 · 电视版</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+  :root{--bg:#06131a;--card:#0d2833;--line:rgba(95,208,224,.18);--txt:#eef8fa;--sub:#7fa9b4;--acc:#22b8d0}
+  html,body{height:100%;margin:0;overflow:hidden}
+  body{background:radial-gradient(120% 90% at 20% 0%,#0d2f3a 0%,#06131a 60%);color:var(--txt);
+       font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+
+  .top{height:12vh;display:flex;align-items:center;gap:3vw;padding:0 4vw}
+  .logo{font-size:3.4vh;font-weight:800;letter-spacing:.15em;color:#fff}
+  .logo i{color:var(--acc);font-style:normal}
+  .searchbox{flex:1;display:flex;align-items:center;gap:1.4vw;background:rgba(255,255,255,.07);
+             border:2px solid transparent;border-radius:1.2vh;padding:1.4vh 2vw;transition:.15s}
+  .searchbox.focus{border-color:var(--acc);background:rgba(34,184,208,.16);box-shadow:0 0 0 .5vh rgba(34,184,208,.25)}
+  .searchbox input{flex:1;background:transparent;border:0;outline:none;color:#fff;font-size:2.4vh}
+  .searchbox input::placeholder{color:#5d818a}
+  .searchbox .hint{font-size:1.9vh;color:var(--sub);white-space:nowrap}
+  .kbd{display:inline-block;padding:.2vh .8vw;border:1px solid rgba(255,255,255,.25);border-radius:.6vh;
+       font-size:1.7vh;color:#a9cdd6;margin-left:.4vw}
+
+  .tabs{display:flex;gap:1.2vw;padding:0 4vw 1.6vh}
+  .tab{padding:1vh 2.2vw;border-radius:999px;background:rgba(255,255,255,.06);font-size:2vh;color:#a9cdd6;
+       border:2px solid transparent;transition:.15s}
+  .tab.focus{border-color:var(--acc);background:rgba(34,184,208,.2);color:#fff;transform:scale(1.04)}
+  .tab.on{background:var(--acc);color:#04212a;font-weight:700}
+
+  .gridwrap{height:calc(100vh - 12vh - 8vh - 16vh);overflow:hidden;padding:0 4vw}
+  .grid{display:grid;grid-template-columns:repeat(6,1fr);gap:2vh 1.4vw}
+  .card{border-radius:1.4vh;overflow:hidden;background:var(--card);border:3px solid transparent;
+        transition:transform .15s,border-color .15s;cursor:pointer;position:relative}
+  .card.focus{border-color:#fff;transform:scale(1.06);box-shadow:0 0 0 .4vh rgba(34,184,208,.5);z-index:5}
+  .card .cov{width:100%;aspect-ratio:1/1;background:#08222b;object-fit:cover;display:block}
+  .card .info{padding:1.2vh 1vw}
+  .card .nm{font-size:1.9vh;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card .sg{font-size:1.6vh;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:.4vh}
+  .card .idx{position:absolute;top:1vh;left:1vh;background:rgba(0,0,0,.6);border-radius:.6vh;
+             padding:.2vh .7vw;font-size:1.6vh;color:#cfeef5}
+
+  .empty{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+         color:#5d818a;font-size:2.6vh;line-height:2}
+  .empty b{color:#a9cdd6;font-size:3.2vh;margin-bottom:1vh}
+
+  .bar{position:fixed;left:0;right:0;bottom:0;height:16vh;display:flex;align-items:center;gap:2vw;
+       padding:0 4vw;background:linear-gradient(0deg,rgba(4,17,23,.98),rgba(4,17,23,.86));
+       border-top:1px solid var(--line)}
+  .bar .cov{width:12vh;height:12vh;border-radius:1.2vh;object-fit:cover;background:#08222b;flex:none}
+  .bar .meta{flex:1;min-width:0}
+  .bar .meta b{display:block;font-size:2.6vh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bar .meta span{font-size:2vh;color:var(--sub)}
+  .bar .progwrap{height:.8vh;background:rgba(255,255,255,.12);border-radius:999px;margin-top:1.2vh;overflow:hidden}
+  .bar .progwrap i{display:block;height:100%;width:0;background:var(--acc)}
+  .bar .ctrl{display:flex;gap:1.6vw;align-items:center}
+  .bar .ctrl button{width:8vh;height:8vh;border-radius:50%;border:3px solid transparent;background:rgba(255,255,255,.1);
+                    color:#fff;font-size:2.8vh;cursor:pointer;transition:.15s}
+  .bar .ctrl button.focus{border-color:#fff;background:rgba(34,184,208,.3)}
+  .bar .ctrl button.main{width:9.4vh;height:9.4vh;background:var(--acc);color:#04212a;font-size:3.4vh}
+  .bar .clock{font-size:2vh;color:var(--sub);min-width:9vw;text-align:right}
+
+  .toast{position:fixed;left:50%;top:6vh;transform:translateX(-50%);background:rgba(0,0,0,.85);
+         color:#dff4f8;padding:1.4vh 3vw;border-radius:1.2vh;font-size:2.2vh;opacity:0;transition:.2s;z-index:99}
+  .toast.on{opacity:1}
+</style>
+</head>
+<body>
+  <div class="top">
+    <div class="logo">ITCS<i>音乐</i></div>
+    <div class="searchbox" id="sbox">
+      <input id="q" placeholder="搜索歌名或歌手，按确认键开始搜索" autocomplete="off">
+      <span class="hint"><span class="kbd">OK</span> 搜索</span>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab on" data-tab="hot">热门搜索</div>
+    <div class="tab" data-tab="jay">周杰伦</div>
+    <div class="tab" data-tab="pop">华语流行</div>
+    <div class="tab" data-tab="old">经典老歌</div>
+  </div>
+
+  <div class="gridwrap"><div class="grid" id="grid"></div></div>
+
+  <div class="bar">
+    <img class="cov" id="bcov" alt="">
+    <div class="meta">
+      <b id="bname">还没有播放</b>
+      <span id="bsing">用遥控器选一首歌，按确认键播放</span>
+      <div class="progwrap"><i id="bprog"></i></div>
+    </div>
+    <div class="ctrl">
+      <button id="prev" title="上一首">⏮</button>
+      <button class="main" id="pp" title="播放/暂停">▶</button>
+      <button id="next" title="下一首">⏭</button>
+      <button id="loop" title="列表循环"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></button>
+    </div>
+    <div class="clock" id="clock"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <audio id="au" preload="none"></audio>
+
+<script>
+(function(){
+  var API='https://oiapi.net/api/Kuwo';
+  var grid=document.getElementById('grid'), q=document.getElementById('q'),
+      au=document.getElementById('au'), bcov=document.getElementById('bcov'),
+      bname=document.getElementById('bname'), bsing=document.getElementById('bsing'),
+      bprog=document.getElementById('bprog'), pp=document.getElementById('pp'),
+      prev=document.getElementById('prev'), next=document.getElementById('next'),
+      clock=document.getElementById('clock'), toast=document.getElementById('toast'),
+      sbox=document.getElementById('sbox');
+
+  var songs=[], idx=-1;
+  var focusables=[];   // 当前可聚焦元素
+  var fcur=0;
+
+  function tip(t){ toast.textContent=t; toast.classList.add('on'); clearTimeout(tip._t); tip._t=setTimeout(function(){ toast.classList.remove('on'); },1800); }
+  function fix(u){ return u ? u.replace(/^http:\/\//i,'https://') : ''; }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+
+  function collectFocus(){
+    focusables = [];
+    focusables.push(sbox);
+    Array.prototype.forEach.call(document.querySelectorAll('.tab'), function(t){ focusables.push(t); });
+    Array.prototype.forEach.call(document.querySelectorAll('.card'), function(c){ focusables.push(c); });
+    focusables.push(pp); focusables.push(prev); focusables.push(next);
+  }
+  function paint(){
+    focusables.forEach(function(el,i){ el.classList.toggle('focus', i===fcur); });
+    var el=focusables[fcur];
+    if(el && el.scrollIntoView) { try{ el.scrollIntoView({block:'nearest'}); }catch(e){} }
+  }
+
+  function render(){
+    if(!songs.length){
+      grid.innerHTML='<div class="empty" style="grid-column:1/-1"><b>还没有歌曲</b>用遥控器到上面搜索框，输入歌名按确认键</div>';
+      collectFocus(); paint(); return;
+    }
+    grid.innerHTML = songs.map(function(s,i){
+      return '<div class="card" data-i="'+i+'">'+
+        (s.pic?'<img class="cov" src="'+s.pic+'" alt="" onerror="this.style.visibility=\'hidden\'">':'<div class="cov"></div>')+
+        '<div class="idx">'+(i+1)+'</div>'+
+        '<div class="info"><div class="nm">'+esc(s.name)+'</div><div class="sg">'+esc(s.singer)+'</div></div></div>';
+    }).join('');
+    collectFocus(); paint();
+  }
+
+  var keyword='';
+  function search(kw){
+    kw = (kw||'').trim();
+    if(!kw){ tip('先输入歌名'); return; }
+    keyword = kw;
+    tip('正在搜索：'+kw);
+    grid.innerHTML='<div class="empty" style="grid-column:1/-1">搜索中…</div>';
+    fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({msg:kw})})
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        var text=(d&&d.message)||'';
+        songs=text.split('\n').map(function(line){
+          var m=line.match(/^\s*(\d+)\.\s*(.*?)\s*——\s*(.*?)\s*$/);
+          if(!m) return null;
+          return {n:parseInt(m[1],10), name:m[2].trim(), singer:m[3].trim(), pic:'', url:''};
+        }).filter(Boolean);
+        render();
+        tip(songs.length? ('找到 '+songs.length+' 首，选一首按确认') : '没搜到能播的歌');
+      })
+      .catch(function(){ grid.innerHTML='<div class="empty" style="grid-column:1/-1">搜索失败，检查网络</div>'; tip('搜索失败'); });
+  }
+
+  function play(i){
+    if(i<0||i>=songs.length) return;
+    idx=i; var s=songs[i];
+    bcov.src=s.pic||''; bname.textContent=s.name; bsing.textContent=s.singer;
+    tip('正在取流…');
+    fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({msg:keyword,n:s.n})})
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        var dd=(d&&d.data)||{};
+        var url=fix(dd.url||'');
+        if(!url){ tip('这首取不到地址，换一首'); return; }
+        if(dd.picture){ s.pic=fix(dd.picture); bcov.src=s.pic; }
+        s.url=url; au.src=url;
+        au.play().then(function(){ pp.textContent='⏸'; }).catch(function(){ tip('按确认键再点一次播放'); });
+      })
+      .catch(function(){ tip('取流失败，重试一次'); });
+  }
+
+  function toggle(){
+    if(idx<0){ if(songs.length) play(0); return; }
+    if(au.paused){ au.play().catch(function(){}); pp.textContent='⏸'; } else { au.pause(); pp.textContent='▶'; }
+  }
+
+  /* 遥控器：方向键移动焦点，确认键执行 */
+  document.addEventListener('keydown', function(e){
+    var k=e.key;
+    if(k==='ArrowRight'||k==='ArrowDown'){ e.preventDefault(); fcur=Math.min(focusables.length-1,fcur+1); paint(); return; }
+    if(k==='ArrowLeft'||k==='ArrowUp'){ e.preventDefault(); fcur=Math.max(0,fcur-1); paint(); return; }
+    if(k==='Enter'||k===' '){
+      e.preventDefault();
+      var el=focusables[fcur];
+      if(!el) return;
+      if(el===sbox){ search(q.value); return; }
+      if(el.classList.contains('tab')){ search(el.textContent.trim()); return; }
+      if(el.classList.contains('card')){ play(parseInt(el.getAttribute('data-i'),10)); return; }
+      if(el===pp){ toggle(); return; }
+      if(el===prev){ if(idx>0) play(idx-1); return; }
+      if(el===next){ if(idx<songs.length-1) play(idx+1); return; }
+      if(el.tagName==='INPUT'){ search(q.value); return; }
+    }
+  });
+
+  /* 鼠标/触屏也能点 */
+  grid.addEventListener('click', function(e){
+    var c=e.target.closest?e.target.closest('.card'):null;
+    if(c) play(parseInt(c.getAttribute('data-i'),10));
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.tab'), function(t){
+    t.addEventListener('click', function(){ search(t.textContent.trim()); });
+  });
+  pp.addEventListener('click', toggle);
+  prev.addEventListener('click', function(){ if(idx>0) play(idx-1); });
+  next.addEventListener('click', function(){ if(idx<songs.length-1) play(idx+1); });
+  var loopMode = 'list';
+  var loopBtn = document.getElementById('loop');
+  function syncLoop(){
+    if(!loopBtn) return;
+    loopBtn.innerHTML = loopMode === 'one' ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/><path d="M11 10h1v4"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>';
+    loopBtn.title = loopMode === 'one' ? '单曲循环' : '列表循环';
+    loopBtn.classList.toggle('on', loopMode === 'one');
+  }
+  if(loopBtn){ loopBtn.onclick = function(){ loopMode = (loopMode === 'one' ? 'list' : 'one'); syncLoop(); }; syncLoop(); }
+  au.addEventListener('ended', function(){
+    if(loopMode === 'one'){ au.currentTime = 0; au.play().catch(function(){}); return; }
+    if(idx < songs.length - 1) play(idx + 1);
+    else if(songs.length) play(0);
+    else pp.textContent = '▶';
+  });
+  au.addEventListener('timeupdate', function(){ if(au.duration) bprog.style.width=(au.currentTime/au.duration*100).toFixed(1)+'%'; });
+
+  setInterval(function(){
+    var d=new Date();
+    clock.textContent = ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
+  },1000);
+
+  render();
+  setTimeout(function(){ search('热门歌曲'); }, 600);   /* 打开先给一批歌，遥控器直接能选 */
+})();
+</script>
+</body>
+</html>
